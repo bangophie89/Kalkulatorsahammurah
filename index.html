@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Valuation App</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+}
+.app {
+    width: 380px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 25px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.header h1 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 700;
+}
+.header p {
+    font-size: 12px;
+    opacity: 0.7;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg,#3b82f6,#6366f1);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+button:hover { opacity: 0.85; }
+.card-result {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.08);
+    display: none;
+}
+.row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.status {
+    margin-top: 12px;
+    padding: 10px;
+    text-align: center;
+    border-radius: 12px;
+    font-weight: 600;
+}
+.green { background:#16a34a33; color:#4ade80; }
+.yellow { background:#eab30833; color:#facc15; }
+.red { background:#dc262633; color:#f87171; }
+.gray { background:#64748b33; color:#cbd5e1; }
+.footer {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 10px;
+    opacity: 0.5;
+}
+</style>
+</head>
+<body><div class="app">
+    <div class="header">
+        <h1>Stock Valuation</h1>
+        <p>Cek Saham Murah atau Mahal Instan</p>
+    </div><input type="text" id="kode" placeholder="Contoh: BBRI.JK atau AAPL">
+<button onclick="cekSaham()">Analisa Sekarang</button>
+
+<div class="card-result" id="output">
+    <div class="row"><span>Nama</span><span id="nama"></span></div>
+    <div class="row"><span>Harga</span><span id="harga"></span></div>
+    <div class="row"><span>EPS (TTM)</span><span id="eps"></span></div>
+    <div class="row"><span>PER (TTM)</span><span id="pe"></span></div>
+    <div id="statusBox" class="status"></div>
+</div>
+
+<div class="footer">Gunakan .JK untuk saham Indonesia</div>
+
+</div><script>
+async function cekSaham() {
+    const kode = document.getElementById('kode').value.toUpperCase();
+    if (!kode) { alert('Masukkan kode emiten'); return; }
+
+    const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${kode}`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const saham = data.quoteResponse.result[0];
+
+        if (!saham) { alert('Kode tidak ditemukan'); return; }
+
+        const price = saham.regularMarketPrice;
+        const eps = saham.epsTrailingTwelveMonths;
+        const pe = saham.trailingPE;
+
+        let status = "Data Tidak Lengkap";
+        let className = "gray";
+
+        if (pe) {
+            if (pe < 10) { status = "Sangat Murah 🔥"; className="green"; }
+            else if (pe < 15) { status = "Cukup Murah"; className="yellow"; }
+            else if (pe < 25) { status = "Wajar"; className="gray"; }
+            else { status = "Mahal"; className="red"; }
+        }
+
+        document.getElementById('output').style.display = 'block';
+        document.getElementById('nama').innerText = saham.shortName;
+        document.getElementById('harga').innerText = price;
+        document.getElementById('eps').innerText = eps ?? '-';
+        document.getElementById('pe').innerText = pe ?? '-';
+
+        const statusBox = document.getElementById('statusBox');
+        statusBox.className = 'status ' + className;
+        statusBox.innerText = status;
+
+    } catch (err) {
+        alert('Gagal mengambil data');
+    }
+}
+</script></body>
+</html>
